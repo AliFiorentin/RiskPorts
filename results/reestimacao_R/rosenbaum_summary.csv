@@ -1,0 +1,7 @@
+"sample","outcome","n_pairs","gamma_p05"
+"general","t_atracado",1207,1.8
+"general","t_operac",1207,2
+"public","t_atracado",962,2.1
+"public","t_operac",964,2.3
+"private","t_atracado",245,1
+"private","t_operac",243,1

@@ -64,7 +64,7 @@ listed in the paper:
 ## Weather and waves
 
 Matched to each vessel call. `mm_*` is rainfall (mm), `umid_*` relative
-humidity (%), `vmax_*` maximum wind speed, for the Joinville, Barra Velha
+humidity (%), `vmax_*` maximum wind speed, for the Joinville, Barra do Sul
 (`barra`) and Itapoá stations. `mm_itapoa_e` is an additional Itapoá rainfall
 series. `hs_medEst` is significant wave height at the harbour entrance.
 
@@ -94,12 +94,11 @@ These predate this work and are documented for transparency.
 - Rainfall maxima are implausibly high for daily accumulation
   (`mm_joiville` reaches 12,491 mm) and disagree with the maxima reported in
   Table 1 of the paper, although means and standard deviations match exactly.
-- `vmax_joiville` reaches 142.59 m/s, which is not physically plausible.
+- Wind speed (`vmax_*`) is in km/h. `vmax_joiville` reaches 142.59, which is high for a station record and was kept as supplied.
 
-## Provenance
+## Added in the revision
 
-An earlier export of this dataset circulated with a corrupted decimal
-separator: roughly 29% of rows had the decimal point dropped from the time
-variables, so values such as `23.1667` hours appeared as `231667`. That file is
-**not** included here. `baserisk1.dta` is the intact version and reproduces
-Tables 1, 2 and A.1 of the paper exactly.
+- `p_horas` equals 1 for every flagged call; it is not a duration.
+- `receita` exists only in this file. The original ANTAQ extraction is no longer available.
+- The main results use the data as supplied; a sensitivity run restricted to vessels with a single call
+  is in `results/reestimacao_R_single/`.
