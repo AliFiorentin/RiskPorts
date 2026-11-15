@@ -94,7 +94,7 @@ g <- ggplot() +
   annotate("text", x = mean(p3), y = 19,
            label = "4,331 extra berth hours in 2021", size = 2.6, colour = GREY) +
   annotate("text", x = mean(p3), y = 12,
-           label = "US$ 3.4 million forgone", size = 3.3,
+           label = "US$ 3.4 million of berth time", size = 3.3,
            fontface = "bold", colour = BLUE) +
 
   coord_cartesian(xlim = c(0, 100), ylim = c(0, 100), expand = FALSE) +

@@ -1,6 +1,6 @@
 ## =============================================================================
 ## 16_figura_a1_R.R -- Figure A.1 (three panels) in the style of Figure 1 (Results): absolute standardized mean
-## differences for the unadjusted sample and the three matching algorithms of the submitted version
+## differences for the unadjusted sample and the three matching algorithms of the original specification
 ## (specifications of scripts/revision/02_psm_algoritmos.R). Writes results/manuscript/figures/Figure_A1{a,b,c}_rev.{pdf,png}.
 ## Run from the repository root.
 ## =============================================================================
