@@ -40,11 +40,11 @@ blocks <- data.frame(
 ## Effect sizes, public port (Table 2, estimand A)
 bars <- data.frame(
   label = c("Time at berth", "Operation time"),
-  hours = c(15.4, 15.8),
+  hours = c(15.3, 18.6),
   y     = c(52, 36)
 )
 BAR_X0 <- 66.5
-BAR_SC <- 1.05   # units of canvas per hour
+BAR_SC <- 1.00   # units of canvas per hour
 
 g <- ggplot() +
   ## panel backgrounds
@@ -92,7 +92,7 @@ g <- ggplot() +
   annotate("segment", x = BAR_X0, xend = p3[2] - 2, y = 25, yend = 25,
            colour = "#CCCCCC", linewidth = 0.4) +
   annotate("text", x = mean(p3), y = 19,
-           label = "4,331 extra berth hours in 2021", size = 2.6, colour = GREY) +
+           label = "4,312 extra berth hours in 2021", size = 2.6, colour = GREY) +
   annotate("text", x = mean(p3), y = 12,
            label = "US$ 3.4 million of berth time", size = 3.3,
            fontface = "bold", colour = BLUE) +

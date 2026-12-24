@@ -57,7 +57,7 @@ for (k in names(specs)) {
     sprintf("\\label{%s}", label),
     sprintf("\\resizebox{\\textwidth}{!}{\\input{tables/table_full_regression_%s}}", k),
     "\\par\\smallskip",
-    "\\parbox{\\linewidth}{\\footnotesize\\textit{Source:} Research results. Weighted least squares on the matched sample, with the matching weights; standard errors in parentheses are clustered by year-month of the call. Reference categories: containers, year 2018, quarter 1, and terminal Itapoá (all-vessel samples) or Cais Público (public-port samples); terminal dummies that are constant within a sample are dropped. $^{*}p<0.10$; $^{**}p<0.05$; $^{***}p<0.01$.}",
+    "\\parbox{\\linewidth}{\\footnotesize\\textit{Source:} Research results. Weighted least squares on the matched sample, with the matching weights; standard errors in parentheses are clustered by year-month of arrival. Reference categories: containers, year 2018, quarter 1, and terminal Itapoá (all-vessel samples) or Cais Público (public-port samples); terminal dummies that are constant within a sample are dropped. $^{*}p<0.10$; $^{**}p<0.05$; $^{***}p<0.01$.}",
     "\\end{table}", "")
 }
 writeLines(c("%% Needs \\usepackage{booktabs,graphicx}.", inc),

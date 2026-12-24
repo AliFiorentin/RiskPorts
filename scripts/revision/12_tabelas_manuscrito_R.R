@@ -19,16 +19,19 @@ w <- function(lines, file) writeLines(lines, file.path(OUT, file), useBytes = TR
 ## ---------------------------------------------------------------- Table 1
 d <- subset(as.data.frame(read_dta("data/baserisk1.dta")), ano >= 2018)
 d$rev_usd <- d$receita / 5.59
+## weather over the fixed window (arrival day and the two following days), before winsorising
+ad <- readRDS("results/reestimacao_R/analysis_data.rds"); stopifnot(all(ad$ID == d$ID))
+for (v in grep("_win$", names(ad), value = TRUE)) d[[v]] <- ad[[v]]
 rows <- list(
   c("Cargo (tons)", "movimentacao"), c("Waiting to berth (h)", "t_atrac"),
   c("Waiting to start operations (h)", "t_inicioop"), c("Operation time (h)", "t_operac"),
   c("Unberthing time (h)", "t_desatrac"), c("Time at berth (h)", "t_atracado"),
   c("Total port stay (h)", "t_estadia"), c("Revenue (US\\$)\\textsuperscript{a}", "rev_usd"),
-  c("Precipitation, Joinville (mm)", "mm_joiville"), c("Humidity, Joinville (\\%)", "umid_joiville"),
-  c("Max. wind, Joinville (km/h)", "vmax_joiville"), c("Precipitation, Barra (mm)", "mm_barra"),
-  c("Humidity, Barra (\\%)", "umid_barra"), c("Max. wind, Barra (km/h)", "vmax_barra"),
-  c("Precipitation, Itapoá (mm)", "mm_itapoa_e"), c("Humidity, Itapoá (\\%)", "umid_itapoa"),
-  c("Max. wind, Itapoá (km/h)", "vmax_itapoa"), c("Wave height (m)", "hs_medEst"),
+  c("Precipitation, Joinville (mm/day)", "mm_joiville_win"), c("Humidity, Joinville (\\%)", "umid_joiville_win"),
+  c("Max. wind, Joinville (km/h)", "vmax_joiville_win"), c("Precipitation, Barra (mm/day)", "mm_barra_win"),
+  c("Humidity, Barra (\\%)", "umid_barra_win"), c("Max. wind, Barra (km/h)", "vmax_barra_win"),
+  c("Precipitation, Itapoá (mm/day)", "mm_itapoa_e_win"), c("Humidity, Itapoá (\\%)", "umid_itapoa_win"),
+  c("Max. wind, Itapoá (km/h)", "vmax_itapoa_win"), c("Wave height (m)", "hs_medEst_win"),
   c("Public port (dummy)", "p_publico"), c("Stoppage (dummy)", "parada"))
 t1 <- c("\\begin{tabular}{lrrrrr}", "\\toprule",
         "\\textbf{Variable} & \\textbf{N} & \\textbf{Mean} & \\textbf{SD} & \\textbf{Min} & \\textbf{Max} \\\\", "\\midrule")
@@ -105,5 +108,21 @@ for (v in names(WL)) {
                       f3(o$b_total), st(o$p_total), f3(o$b_given_stop), st(o$p_given_stop)))
 }
 t5 <- c(t5, "\\bottomrule", "\\end{tabular}"); w(t5, "table_weather_C_rev.tex")
+## ---------------------------------------------------------------- weather windows (Table 6): public port, estimand A
+RATE <- 4369.50 / 5.59; N21 <- sum(d$p_publico == 1 & d$ano == 2021 & d$parada == 1)
+VAR <- list(c("", "Arrival day and 2 following days (main)"), c("_win_0_0", "Arrival day only"), c("_win_0_1", "Arrival day and 1 following day"),
+            c("_win_0_3", "Arrival day and 3 following days"), c("_win_0_4", "Arrival day and 4 following days"), c("_win_0_6", "Arrival day and 6 following days"),
+            c("_win_exp", "Arrival day to arrival plus expected stay"), c("_win_m3_m1", "3 days before arrival"), c("_psnowx", "No weather in the score"),
+            c("_win_stay", "Arrival to unberthing (window of the stay)"))
+t6 <- c("\\begin{tabular}{lccccc}", "\\toprule",
+        "Window of the weather variables & Calls & \\makecell{Time at\\\\berth} & \\makecell{Operation\\\\time} & \\makecell{Total\\\\stay} & \\makecell{Annual cost\\\\(US\\$ million)} \\\\", "\\midrule")
+for (v in VAR) {
+  e <- read.csv(sprintf("results/reestimacao_R%s/stop_effects_all_specs.csv", v[1])); e <- e[e$spec == "A_total" & e$sample == "public", ]
+  g <- function(y) { r <- e[e$outcome == y, ]; sprintf("%s%s (%s)", neg(formatC(r$coef, format = "f", digits = 1)), st(r$p), formatC(r$se, format = "f", digits = 1)) }
+  t6 <- c(t6, sprintf("%s & %s & %s & %s & %s & %s \\\\", v[2], formatC(e$n[1], big.mark = ",", format = "d"), g("t_atracado"), g("t_operac"), g("t_estadia"),
+                      f2(e$coef[e$outcome == "t_atracado"] * RATE * N21 / 1e6)))
+  if (v[1] %in% c("", "_psnowx")) t6 <- c(t6, "\\midrule")
+}
+t6 <- c(t6, "\\bottomrule", "\\end{tabular}"); w(t6, "table_windows_rev.tex")
 cat("tables written to", OUT, "\n")
 print(P)

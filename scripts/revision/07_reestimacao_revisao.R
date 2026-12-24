@@ -9,7 +9,7 @@
 ## Part 3  Rosenbaum bounds (treated - control), original and corrected orientation.
 ##
 ## Run from the repository root:  Rscript scripts/revision/07_reestimacao_revisao.R
-## Output: results/reestimacao_R/
+## Output: results/reestimacao_R/ (main) or results/reestimacao_R_<variant>/ for the options below; needs script 19 first.
 ## =============================================================================
 
 lib <- Sys.getenv("R_LIBS_USER")
@@ -24,7 +24,13 @@ root <- if (file.exists("data/baserisk1.dta")) "." else ".."
 ## RP_SINGLE_CALL=1: sensitivity restricted to vessels with a single call in 2018-2021 -> results/reestimacao_R_single.
 single <- Sys.getenv("RP_SINGLE_CALL") == "1"
 psnowx <- Sys.getenv("RP_PS_NOWX") == "1"   # referee 2.4: propensity score without any weather of the stay (same matching sample) -> reestimacao_R_psnowx
-out  <- file.path(root, "results", if (psnowx) "reestimacao_R_psnowx" else if (single) "reestimacao_R_single" else "reestimacao_R")
+## RP_WINDOW: window over which the weather of a call is measured (daily series of script 19). Default "0:2": arrival day and
+## the two following days, the same length for every call and therefore not affected by the stoppage (referee 2, round 2).
+## s:e = other fixed windows in days from arrival; "exp" = arrival to arrival + expected stay; "stay" = the window of round 1
+## (arrival to unberthing). With a fixed window, year, quarter and cluster follow the arrival date.
+win <- Sys.getenv("RP_WINDOW", "0:2"); fixed <- win != "stay"
+suf <- c(if (win != "0:2") paste0("win_", gsub(":", "_", gsub("-", "m", win))), if (psnowx) "psnowx", if (single) "single")
+out  <- file.path(root, "results", paste(c("reestimacao_R", suf), collapse = "_"))
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 
 raw <- as.data.frame(read_dta(file.path(root, "data", "baserisk1.dta")))
@@ -89,12 +95,31 @@ wins <- function(x) { q <- quantile(x, c(.01, .99), na.rm = TRUE); pmin(pmax(x, 
 for (v in c("mm_joiville","umid_joiville","vmax_joiville","mm_barra","umid_barra","vmax_barra",
             "mm_itapoa_e","umid_itapoa","vmax_itapoa","hs_medEst")) d[[paste0(v, "_w")]] <- wins(d[[v]])
 for (v in c("mm_joiville","mm_barra","mm_itapoa_e")) d[[paste0(v, "_day")]] <- d[[paste0(v, "_w")]] / d$stay_days
+if (fixed) {
+  arr <- as.Date(d$chegada, "%d/%m/%Y")
+  d$year <- pmax(as.integer(format(arr, "%Y")), 2018L); d$month <- as.integer(format(arr, "%m"))
+  d$quarter <- (d$month - 1) %/% 3 + 1; d$ym <- paste(d$year, d$month)
+}
 d$tf <- factor(d$terminais); d$yf <- factor(d$year); d$qf <- factor(d$quarter)
 
 ## expected stay: fitted on calls without a stoppage, ex-ante variables only
 fe <- lm(log(pmax(t_estadia, 0.5)) ~ cargo + cargo2 + d_carga2 + d_carga3 + d_carga4 + tf,
          data = d, subset = parada == 0)
 d$exp_logstay <- predict(fe, newdata = d)
+if (fixed) {
+  wd <- read.csv(file.path(root, "data/clima_diario.csv")); wd$date <- as.Date(wd$date)
+  if (win == "exp") { s0 <- 0; e0 <- ceiling(exp(d$exp_logstay + summary(fe)$sigma^2 / 2) / 24)
+  } else { se <- as.integer(strsplit(win, ":")[[1]]); s0 <- se[1]; e0 <- se[2] }
+  wmean <- function(v) {                       # mean of the daily values available in the window
+    cs <- c(0, cumsum(ifelse(is.na(wd[[v]]), 0, wd[[v]]))); cn <- c(0, cumsum(!is.na(wd[[v]])))
+    i <- as.integer(arr + s0 - wd$date[1]) + 1; j <- as.integer(arr + e0 - wd$date[1]) + 2
+    i[!is.na(i) & (i < 1 | i > length(cs))] <- NA; j[!is.na(j) & (j < 1 | j > length(cs))] <- NA
+    n <- cn[j] - cn[i]; ifelse(n > 0, (cs[j] - cs[i]) / n, NA)
+  }
+  for (v in c("umid_joiville","vmax_joiville","umid_barra","vmax_barra","umid_itapoa","vmax_itapoa","hs_medEst"))
+  { d[[paste0(v, "_win")]] <- wmean(v); d[[paste0(v, "_w")]] <- wins(d[[paste0(v, "_win")]]) }
+  for (v in c("mm_joiville","mm_barra","mm_itapoa_e")) { d[[paste0(v, "_win")]] <- wmean(v); d[[paste0(v, "_day")]] <- wins(d[[paste0(v, "_win")]]) }
+}
 cuts <- quantile(d$exp_logstay, c(0, 1/3, 2/3, 1), na.rm = TRUE)
 d$exp_tercile <- as.integer(cut(d$exp_logstay, cuts, include.lowest = TRUE, labels = FALSE))
 
@@ -113,6 +138,7 @@ md <- match.data(m1)
 cat("NEW matched sample:", nrow(md), " treated:", sum(md$parada),
     " distinct controls:", sum(md$parada == 0), "\n")
 
+if (length(suf) == 0) saveRDS(d, file.path(out, "analysis_data.rds"))   # used by script 12 (Table 1)
 m0b <- matchit(f_ps0, data = dm, method = "nearest", m.order = "largest", replace = TRUE)
 saveRDS(list(d = dm, m0 = m0b, m1 = m1), file.path(out, "matching_objects.rds"))  # used by script 09
 
@@ -128,6 +154,7 @@ wls <- function(y, ctrl, dat, spec, s) {
   ## drop regressors that are constant in this subsample (e.g. terminal in one port)
   toks <- trimws(strsplit(ctrl, "\\+")[[1]])
   toks <- toks[vapply(toks, function(t) length(unique(dat[[t]])) > 1, logical(1))]
+  if (!length(toks) || length(unique(dat$parada)) < 2) return(invisible())   # nothing to estimate in this subsample
   ctrl <- paste(toks, collapse = " + ")
   dat <- droplevels(dat)
   m <- lm(as.formula(paste(y, "~ parada +", ctrl)), data = dat, weights = weights)

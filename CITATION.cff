@@ -9,8 +9,8 @@ abstract: >-
   with meteorological and wave variables matched to each call, together with the
   R and Stata code that reproduces the tables and figures of the paper.
 type: dataset
-version: 1.1.0
-date-released: "2026-11-04"
+version: 1.2.0
+date-released: "2026-12-24"
 license: CC-BY-4.0
 repository-code: "https://github.com/AliFiorentin/RiskPorts"
 keywords:

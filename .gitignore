@@ -18,3 +18,7 @@ output/
 Thumbs.db
 desktop.ini
 Rplots.pdf
+
+# Produced by scripts/revision (07 and 19)
+*.rds
+data/clima_diario.csv

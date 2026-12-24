@@ -76,6 +76,11 @@ Missingness varies: `mm_*` and `vmax_barra` are complete (4,332);
 Table 2 of the paper run on 1,001 observations, down from 1,834 in the matched
 sample, mostly because of it.
 
+These values are aggregates over the window from the day of arrival to the day of unberthing: a sum
+for rainfall, a daily mean for the other variables. The revised analysis does not use them directly:
+`scripts/revision/19_clima_diario.R` recovers the daily series from them (written to
+`data/clima_diario.csv`, not shipped) and script 07 averages it over a window fixed at arrival.
+
 ## Derived columns
 
 `movimentacao2` and the `*2` suffixes are squared terms. `d_ano1`–`d_ano5` are
