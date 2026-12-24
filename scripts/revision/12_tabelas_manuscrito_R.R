@@ -112,7 +112,7 @@ t5 <- c(t5, "\\bottomrule", "\\end{tabular}"); w(t5, "table_weather_C_rev.tex")
 RATE <- 4369.50 / 5.59; N21 <- sum(d$p_publico == 1 & d$ano == 2021 & d$parada == 1)
 VAR <- list(c("", "Arrival day and 2 following days (main)"), c("_win_0_0", "Arrival day only"), c("_win_0_1", "Arrival day and 1 following day"),
             c("_win_0_3", "Arrival day and 3 following days"), c("_win_0_4", "Arrival day and 4 following days"), c("_win_0_6", "Arrival day and 6 following days"),
-            c("_win_exp", "Arrival day to arrival plus expected stay"), c("_win_m3_m1", "3 days before arrival"), c("_psnowx", "No weather in the score"),
+            c("_win_exp", "Arrival day to arrival plus expected stay"), c("_win_b0_2", "Berthing day and 2 following days"), c("_win_m3_m1", "3 days before arrival"), c("_psnowx", "No weather in the score"),
             c("_win_stay", "Arrival to unberthing (window of the stay)"))
 t6 <- c("\\begin{tabular}{lccccc}", "\\toprule",
         "Window of the weather variables & Calls & \\makecell{Time at\\\\berth} & \\makecell{Operation\\\\time} & \\makecell{Total\\\\stay} & \\makecell{Annual cost\\\\(US\\$ million)} \\\\", "\\midrule")

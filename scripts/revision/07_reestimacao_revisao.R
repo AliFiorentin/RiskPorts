@@ -27,9 +27,11 @@ psnowx <- Sys.getenv("RP_PS_NOWX") == "1"   # referee 2.4: propensity score with
 ## RP_WINDOW: window over which the weather of a call is measured (daily series of script 19). Default "0:2": arrival day and
 ## the two following days, the same length for every call and therefore not affected by the stoppage (referee 2, round 2).
 ## s:e = other fixed windows in days from arrival; "exp" = arrival to arrival + expected stay; "stay" = the window of round 1
-## (arrival to unberthing). With a fixed window, year, quarter and cluster follow the arrival date.
-win <- Sys.getenv("RP_WINDOW", "0:2"); fixed <- win != "stay"
-suf <- c(if (win != "0:2") paste0("win_", gsub(":", "_", gsub("-", "m", win))), if (psnowx) "psnowx", if (single) "single")
+## (arrival to unberthing); "bs:e" = days from berthing (arrival + waiting time, arrival hour unknown: noon assumed, or the
+## earliest/latest possible day with RP_BERTH_DAY=lo/hi). RP_RATIO: controls per treated vessel (default 1). With a fixed window, year, quarter and cluster follow the arrival date.
+win <- Sys.getenv("RP_WINDOW", "0:2"); fixed <- win != "stay"; bday <- Sys.getenv("RP_BERTH_DAY", "noon")
+ratio <- as.integer(Sys.getenv("RP_RATIO", "1"))   # controls per treated vessel (1 = main) -> reestimacao_R_..._k<ratio>
+suf <- c(if (win != "0:2") paste0("win_", gsub(":", "_", gsub("-", "m", win))), if (bday != "noon") bday, if (ratio != 1L) paste0("k", ratio), if (psnowx) "psnowx", if (single) "single")
 out  <- file.path(root, "results", paste(c("reestimacao_R", suf), collapse = "_"))
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 
@@ -109,10 +111,11 @@ d$exp_logstay <- predict(fe, newdata = d)
 if (fixed) {
   wd <- read.csv(file.path(root, "data/clima_diario.csv")); wd$date <- as.Date(wd$date)
   if (win == "exp") { s0 <- 0; e0 <- ceiling(exp(d$exp_logstay + summary(fe)$sigma^2 / 2) / 24)
-  } else { se <- as.integer(strsplit(win, ":")[[1]]); s0 <- se[1]; e0 <- se[2] }
+  } else { se <- as.integer(strsplit(sub("^b", "", win), ":")[[1]]); s0 <- se[1]; e0 <- se[2] }
+  org <- arr; if (startsWith(win, "b")) org <- arr + floor((d$t_atrac + c(lo = 0, noon = 12, hi = 23.99)[[bday]]) / 24)
   wmean <- function(v) {                       # mean of the daily values available in the window
     cs <- c(0, cumsum(ifelse(is.na(wd[[v]]), 0, wd[[v]]))); cn <- c(0, cumsum(!is.na(wd[[v]])))
-    i <- as.integer(arr + s0 - wd$date[1]) + 1; j <- as.integer(arr + e0 - wd$date[1]) + 2
+    i <- as.integer(org + s0 - wd$date[1]) + 1; j <- as.integer(org + e0 - wd$date[1]) + 2
     i[!is.na(i) & (i < 1 | i > length(cs))] <- NA; j[!is.na(j) & (j < 1 | j > length(cs))] <- NA
     n <- cn[j] - cn[i]; ifelse(n > 0, (cs[j] - cs[i]) / n, NA)
   }
@@ -133,7 +136,7 @@ f_new <- as.formula(paste("parada ~ cargo + cargo2 + d_carga2 + d_carga3 + d_car
                           "+ exp_logstay", if (psnowx) "" else paste("+", paste(WXPS, collapse = " + "))))
 m1 <- matchit(f_new, data = dm, method = "nearest", distance = "glm", link = "linear.logit",
               replace = TRUE, exact = ~ terminais + exp_tercile, caliper = 0.2,
-              std.caliper = TRUE, m.order = "largest")
+              std.caliper = TRUE, m.order = "largest", ratio = ratio)
 md <- match.data(m1)
 cat("NEW matched sample:", nrow(md), " treated:", sum(md$parada),
     " distinct controls:", sum(md$parada == 0), "\n")

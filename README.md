@@ -19,7 +19,7 @@ scripts/
   revision/            scripts added for the revised manuscript (see below)
 results/
   reestimacao_R/       output of the revised estimation (csv), main specification
-  reestimacao_R_win_*/, reestimacao_R_single/, reestimacao_R_psnowx/   sensitivity runs
+  reestimacao_R_win_*/, reestimacao_R_single/, reestimacao_R_psnowx/, reestimacao_R_*k5/   sensitivity runs
   clima_diario_validacao.csv   validation of the recovered daily weather series
   manuscript/          tables and figures written by the revision scripts
 ```
@@ -43,7 +43,10 @@ Run from the repository root, in order:
 ```
 Rscript scripts/revision/19_clima_diario.R            # daily weather series -> data/clima_diario.csv
 Rscript scripts/revision/07_reestimacao_revisao.R     # estimation -> results/reestimacao_R/
-for w in stay 0:0 0:1 0:3 0:4 0:6 exp -3:-1; do RP_WINDOW=$w Rscript scripts/revision/07_reestimacao_revisao.R; done   # weather windows (Table 6)
+for w in stay 0:0 0:1 0:3 0:4 0:6 exp -3:-1 b0:2; do RP_WINDOW=$w Rscript scripts/revision/07_reestimacao_revisao.R; done   # weather windows (Table 6)
+for w in b0:0 b0:1 b0:3 b0:4 b0:6; do RP_WINDOW=$w Rscript scripts/revision/07_reestimacao_revisao.R; done   # other windows from berthing (Section 4.3)
+RP_BERTH_DAY=hi RP_WINDOW=b0:2 Rscript scripts/revision/07_reestimacao_revisao.R   # latest possible day of berthing (Section 4.3)
+for w in 0:2 b0:0 b0:1 b0:2 b0:3 b0:4 b0:6; do RP_RATIO=5 RP_WINDOW=$w Rscript scripts/revision/07_reestimacao_revisao.R; done   # five controls per treated vessel (Section 4.3)
 RP_PS_NOWX=1 Rscript scripts/revision/07_reestimacao_revisao.R      # score without weather (Table 6)
 RP_SINGLE_CALL=1 Rscript scripts/revision/07_reestimacao_revisao.R  # vessels with a single call
 Rscript scripts/revision/09_balanco_figuras_R.R       # balance figures and table
@@ -56,7 +59,9 @@ Rscript scripts/revision/04_mapa_portos.R             # study-area map (needs in
 ```
 
 Options of script 07 (environment variables): `RP_WINDOW` (`s:e` in days from arrival, default `0:2`;
-`exp` = arrival to arrival plus expected stay; `stay` = arrival to unberthing), `RP_PS_NOWX=1` (propensity
+`exp` = arrival to arrival plus expected stay; `stay` = arrival to unberthing; `bs:e` = days from berthing, i.e.
+arrival plus waiting time), `RP_BERTH_DAY` (`lo`/`hi` = earliest/latest possible day of berthing), `RP_RATIO`
+(controls per treated vessel, default 1), `RP_PS_NOWX=1` (propensity
 score without weather variables) and `RP_SINGLE_CALL=1` (vessels with a single call in the period). The main results use `baserisk1.dta` as is.
 
 Additional packages: `sandwich`, `lmtest`, `MatchIt`, `cobalt`, `haven`, `dplyr`; for the map, `sf`,

@@ -1,0 +1,9 @@
+"step","n"
+"Calls with complete PS covariates (of 4,332)",4121
+"Treated",1214
+"Treated matched",1212
+"Distinct controls",546
+"Matched sample (A)",1758
+"With weather controls (B)",1758
+"+ Itapoa humidity/wind",1013
+"[orig PS] matched sample",1835
