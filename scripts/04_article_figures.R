@@ -235,8 +235,8 @@ article_theme <- theme_bw(base_size = 11) +
   )
 
 ## Okabe-Ito palette, safe for colour vision deficiency, as required by the
-## Marine Policy artwork guidelines. Shapes vary alongside colour so the plot
-## remains readable in greyscale.
+## Research in Transportation Business & Management artwork guidelines. Shapes
+## vary alongside colour so the plot remains readable in greyscale.
 COLOURS <- c("#000000", "#E69F00", "#56B4E9", "#009E73")
 SHAPES  <- c(16, 17, 15, 18)
 

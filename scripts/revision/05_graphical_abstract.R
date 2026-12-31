@@ -1,5 +1,6 @@
 ## =============================================================================
-## 05_graphical_abstract.R -- Graphical abstract for the Marine Policy submission
+## 05_graphical_abstract.R -- Graphical abstract for the Research in
+## Transportation Business & Management submission
 ##
 ## The Elsevier guidelines ask for an image of 531 x 1328 pixels (h x w) or
 ## proportionally more, readable at 5 x 13 cm. This script exports at 13 x 5 cm
